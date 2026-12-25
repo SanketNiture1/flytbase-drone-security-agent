@@ -5,7 +5,11 @@ from __future__ import annotations
 import json
 import os
 import re
-import sqlite3
+
+try:
+    import sqlite3
+except ImportError:  # pragma: no cover - slim runtimes lacking system libsqlite3
+    import pysqlite3 as sqlite3  # type: ignore[no-redef]
 from pathlib import Path
 from typing import Any, Optional
 
