@@ -28,7 +28,7 @@ jobs:
         run: ruff check app tests scripts
 
       - name: Run automated test suite
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Verify CLI commands
         run: |
