@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlytBase Drone Security Analyst Agent — Operations Console</title>
+  <meta name="description" content="Autonomous docked-drone security analyst agent with SQLite FTS5 frame-by-frame indexing, stateful temporal scene graph memory, explainable alerts, ablation lab, and Q&A." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234d9df6' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M5 5l4 4M19 5l-4 4M5 19l4-4M19 19l-4-4'/%3E%3Ccircle cx='5' cy='5' r='2'/%3E%3Ccircle cx='19' cy='5' r='2'/%3E%3Ccircle cx='5' cy='19' r='2'/%3E%3Ccircle cx='19' cy='19' r='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4d9df6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M5 5l4 4M19 5l-4 4M5 19l4-4M19 19l-4-4"></path>
+            <circle cx="5" cy="5" r="2"></circle>
+            <circle cx="19" cy="5" r="2"></circle>
+            <circle cx="5" cy="19" r="2"></circle>
+            <circle cx="19" cy="19" r="2"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Drone Security Analyst Agent</h1>
+          <div class="brand-sub">Autonomous Dock &bull; Temporal Scene Graph &bull; FTS5 Index</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary Views">
+        <button class="nav-tab active" data-tab="ops" id="tab-ops">Live Ops</button>
+        <button class="nav-tab" data-tab="index" id="tab-index">Frame Index</button>
+        <button class="nav-tab" data-tab="entities" id="tab-entities">Entity Memory</button>
+        <button class="nav-tab" data-tab="ablation" id="tab-ablation">Ablation Lab</button>
+        <button class="nav-tab" data-tab="chat" id="tab-chat">Ask Agent</button>
+        <button class="nav-tab" data-tab="simulate" id="tab-simulate">Simulate &amp; Test</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-chip" id="ws-status" title="Real-time WebSocket telemetry stream"><span class="status-dot" id="ws-dot"></span><span id="ws-label">WS CONNECTING</span></span>
+        <span class="status-chip" id="system-status"><span class="status-dot"></span><span>DOCK-01 READY</span></span>
+        <button class="btn btn-sm" id="btn-reset" title="Reset database to default 24-hour patrol">Reset Demo</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- One-Sentence AI Summary -->
+      <section class="summary-bar" aria-label="Executive Patrol Summary">
+        <div>
+          <div class="summary-label" id="summary-engine-label">AI Patrol Summary &bull; One-Sentence Brief</div>
+          <p class="summary-text" id="executive-summary">Loading patrol summary…</p>
+        </div>
+        <button class="btn btn-sm" id="btn-jump-critical">Review Critical Alerts</button>
+      </section>
+
+      <!-- KPI Strip -->
+      <section class="kpi-strip" aria-label="Key Metrics">
+        <div class="kpi">
+          <div class="kpi-label">Indexed Frames</div>
+          <div class="kpi-val" id="kpi-frames">—</div>
+          <div class="kpi-sub">SQLite + FTS5</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Tracked Entities</div>
+          <div class="kpi-val blue" id="kpi-entities">—</div>
+          <div class="kpi-sub">Cross-frame TSG</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Open / Critical Alerts</div>
+          <div class="kpi-val red" id="kpi-alerts">—</div>
+          <div class="kpi-sub">Deduplicated episodes</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Alert Noise Cut</div>
+          <div class="kpi-val emerald" id="kpi-noise">—</div>
+          <div class="kpi-sub">vs stateless baseline</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">VLM Token Savings</div>
+          <div class="kpi-val emerald" id="kpi-tokens">—</div>
+          <div class="kpi-sub">Two-tier escalation</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">FTS5 Query Latency</div>
+          <div class="kpi-val amber" id="kpi-latency">—</div>
+          <div class="kpi-sub">Mean lookup time</div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: LIVE OPS -->
+      <section class="view active" id="view-ops">
+        <div class="ops-grid">
+          <div>
+            <div class="panel">
+              <div class="viewport-wrap">
+                <img id="vp-img" class="viewport-img" src="/static/frames/gate_night.jpg" alt="Simulated aerial drone camera feed" />
+                <div class="bbox-layer" id="bbox-layer"></div>
+                <div class="hud-top">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="hud-pill" id="hud-frame-id">FRM-001</span>
+                    <span class="hud-pill" id="hud-mode">THERMAL</span>
+                    <span class="hud-pill" id="hud-zone">MAIN GATE</span>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <span class="hud-pill" id="hud-time">00:01:05</span>
+                    <span class="hud-pill" id="hud-risk">RISK 92</span>
+                  </div>
+                </div>
+                <div class="hud-bottom">
+                  <div class="hud-caption" id="hud-caption">Loading frame caption…</div>
+                  <div class="hud-telemetry-grid">
+                    <span id="hud-alt">ALT 15.0m</span>
+                    <span id="hud-bat">BAT 94%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="controls-bar">
+                <div class="timeline-track" id="timeline-track" role="slider" aria-label="Patrol Timeline"></div>
+                <div class="timeline-meta">
+                  <span id="tl-start">00:01</span>
+                  <span id="tl-current">Frame 1 of 24</span>
+                  <span id="tl-end">22:40</span>
+                </div>
+                <div class="controls-row">
+                  <div class="playback-group">
+                    <button class="btn btn-sm" id="btn-prev" title="Previous frame">&larr; Prev</button>
+                    <button class="btn btn-sm btn-primary" id="btn-play">Play Patrol</button>
+                    <button class="btn btn-sm" id="btn-next" title="Next frame">Next &rarr;</button>
+                    <button class="btn btn-sm" id="btn-live-stream" title="Start or pause backend real-time WebSocket telemetry stream">Live Stream</button>
+                  </div>
+                  <div class="playback-group">
+                    <a class="btn btn-sm" id="btn-annotated-jpg" href="/api/frames/FRM-001/annotated.jpg" target="_blank" rel="noopener" title="Open Python/Pillow annotated aerial frame">Annotated JPG</a>
+                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+                      <input type="checkbox" id="toggle-bboxes" checked /> Bounding Boxes
+                    </label>
+                    <select class="select" id="select-speed" style="padding:4px 8px;font-size:12px;">
+                      <option value="1800">1x Speed</option>
+                      <option value="950">2x Speed</option>
+                      <option value="500">4x Speed</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Telemetry & Property Mini-Map -->
+            <div class="telemetry-split">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Synchronized Drone Telemetry</h2>
+                  <span class="mono" style="font-size:11px;color:var(--accent-emerald);" id="tel-dock">AIRBORNE</span>
+                </div>
+                <div class="panel-body">
+                  <div class="metric-grid">
+                    <div class="metric-cell"><div class="metric-k">Altitude</div><div class="metric-v" id="tel-alt">—</div></div>
+                    <div class="metric-cell"><div class="metric-k">Battery</div><div class="metric-v" id="tel-bat">—</div></div>
+                    <div class="metric-cell"><div class="metric-k">Wind</div><div class="metric-v" id="tel-wind">—</div></div>
+                    <div class="metric-cell"><div class="metric-k">Speed</div><div class="metric-v" id="tel-speed">—</div></div>
+                    <div class="metric-cell"><div class="metric-k">Signal</div><div class="metric-v" id="tel-sig">—</div></div>
+                    <div class="metric-cell"><div class="metric-k">Heading</div><div class="metric-v" id="tel-hdg">—</div></div>
+                  </div>
+                  <div style="margin-top:10px;font-size:12px;color:var(--text-secondary);" id="tel-log-line">—</div>
+                  <div id="tel-episode-notes"></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">Property Zone Map</h2>
+                  <span class="mono" style="font-size:11px;color:var(--text-muted);" id="tel-coords">—</span>
+                </div>
+                <div class="panel-body">
+                  <svg class="map-svg" viewBox="0 0 360 175" id="property-map" aria-label="Estate patrol zone map">
+                    <rect x="20" y="20" width="320" height="135" rx="8" fill="#101720" stroke="#253242" stroke-width="1.5" stroke-dasharray="5 4" />
+                    <path d="M90 128 L160 88 L235 96 L285 60 L200 36 L90 128" fill="none" stroke="#2c3c50" stroke-width="1.5" stroke-dasharray="3 3" />
+                    <g id="map-zones"></g>
+                    <g id="map-drone-marker"></g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Active Alerts -->
+          <div class="side-stack">
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Stateful Security &amp; Safety Alerts</h2>
+                <select class="select" id="ops-alert-filter" style="padding:3px 7px;font-size:11.5px;">
+                  <option value="all">All Severities</option>
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                </select>
+              </div>
+              <div class="panel-body">
+                <div class="alerts-list" id="ops-alerts-list"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Current Frame Detections</h2>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);" id="det-count">0 objects</span>
+              </div>
+              <div class="panel-body" id="frame-detections-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FRAME INDEX (SQLite FTS5) -->
+      <section class="view" id="view-index">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Frame-by-Frame Searchable Index (SQLite FTS5 + Semantic Synonyms)</h2>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="mono" style="font-size:11.5px;color:var(--accent-emerald);" id="idx-stats">—</span>
+              <a class="btn btn-sm" href="/api/export/frames.csv" download>Export CSV</a>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="filter-bar">
+              <input class="input input-grow" id="idx-query" type="text" placeholder="Search frames… e.g. 'show all truck events', 'loitering gate', 'unattended package'" />
+              <select class="select" id="idx-zone">
+                <option value="all">All Zones</option>
+                <option value="main_gate">Main Gate</option>
+                <option value="garage">Garage</option>
+                <option value="side_gate">Side Gate</option>
+                <option value="north_perimeter">North Perimeter</option>
+                <option value="dock_pad">Dock Pad</option>
+              </select>
+              <select class="select" id="idx-object">
+                <option value="all">All Objects</option>
+                <option value="vehicle">Vehicles</option>
+                <option value="person">People</option>
+                <option value="hazard">Hazards</option>
+                <option value="animal">Wildlife</option>
+              </select>
+              <input class="input" id="idx-from" type="time" title="From time" style="width:118px;" />
+              <input class="input" id="idx-to" type="time" title="To time" style="width:118px;" />
+              <button class="btn btn-primary" id="btn-idx-search">Search</button>
+              <button class="btn" id="btn-idx-clear">Clear</button>
+            </div>
+            <div class="frame-chips" style="margin-bottom:12px;">
+              <button class="chip quick-q" data-q="show all truck events">show all truck events</button>
+              <button class="chip quick-q" data-q="person loitering gate">person loitering gate</button>
+              <button class="chip quick-q" data-q="crouching side gate">crouching side gate</button>
+              <button class="chip quick-q" data-q="delivery van">delivery van</button>
+              <button class="chip quick-q" data-q="battery low">battery low</button>
+              <button class="chip quick-q" data-q="deer wildlife">deer wildlife</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Preview</th>
+                    <th>Frame</th>
+                    <th>Time</th>
+                    <th>Zone</th>
+                    <th>Structured Log</th>
+                    <th>Tags</th>
+                    <th>Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="idx-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ENTITY MEMORY (TSG) -->
+      <section class="view" id="view-entities">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Cross-Frame Entity Memory (Temporal Scene Graph)</h2>
+            <span class="mono" style="font-size:11.5px;color:var(--text-muted);" id="ent-count">—</span>
+          </div>
+          <div class="panel-body">
+            <p style="margin:0 0 12px;color:var(--text-secondary);font-size:13px;">
+              Unlike stateless per-frame captioners, the Temporal Scene Graph groups sightings into canonical entities and splits continuous presence from separate return visits (20-min gap or explicit exit/re-entry). Click any evidence chip to jump straight to that frame.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Entity</th>
+                    <th>Category</th>
+                    <th>Risk</th>
+                    <th>Visits / Sightings</th>
+                    <th>Time Span</th>
+                    <th>Max Dwell</th>
+                    <th>Zones</th>
+                    <th>Evidence Frames</th>
+                    <th>Context Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="ent-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ABLATION LAB & RULES -->
+      <section class="view" id="view-ablation">
+        <div class="ablation-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Experiment: Stateless Baseline vs. Stateful Temporal Agent</h2>
+              <span class="sev-badge low">LIVE METRICS</span>
+            </div>
+            <div class="panel-body" id="ablation-charts"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Alert Output Comparison</h2>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-sm btn-primary" id="btn-compare-stateful">Stateful Agent</button>
+                <button class="btn btn-sm" id="btn-compare-stateless">Stateless Baseline</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="alerts-list" style="max-height:310px;" id="ablation-alert-preview"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Configurable Rule Engine (Recomputes Live)</h2>
+            <span style="font-size:12px;color:var(--text-muted);">Toggle any rule or severity to test behavior immediately</span>
+          </div>
+          <div class="panel-body">
+            <div class="rules-grid" id="rules-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ASK AGENT -->
+      <section class="view" id="view-chat">
+        <div class="chat-shell">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Follow-Up Q&amp;A Agent (Grounded with Frame Citations)</h2>
+              <span class="mono" style="font-size:11px;color:var(--accent-blue);" id="chat-engine-tag">LOCAL-TSG + FTS5</span>
+            </div>
+            <div class="chat-log" id="chat-log"></div>
+            <form class="chat-input-bar" id="chat-form">
+              <input class="input input-grow" id="chat-input" type="text" placeholder="Ask about objects, timestamps, repeat vehicles, alerts, or drone battery…" required />
+              <button class="btn btn-primary" type="submit">Ask Agent</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Suggested Queries</h2>
+            </div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
+              <button class="prompt-btn" data-q="What objects were in the video?">What objects were in the video?</button>
+              <button class="prompt-btn" data-q="How many times did the blue Ford F150 enter?">How many times did the blue Ford F150 enter?</button>
+              <button class="prompt-btn" data-q="What happened at midnight near the main gate?">What happened at midnight near the main gate?</button>
+              <button class="prompt-btn" data-q="What are the critical alerts and recommendations?">What are the critical alerts and recommendations?</button>
+              <button class="prompt-btn" data-q="Summarize the whole patrol in one sentence">Summarize the whole patrol in one sentence</button>
+              <button class="prompt-btn" data-q="How was the drone battery and wind?">How was the drone battery and wind?</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: SIMULATE & TEST -->
+      <section class="view" id="view-simulate">
+        <div class="sim-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Inject Dynamic Frame / Emergency Scenario</h2>
+            </div>
+            <div class="panel-body">
+              <div class="frame-chips" style="margin-bottom:12px;">
+                <button class="chip sim-preset" data-preset="fire">Preset: Garage Smoke/Fire</button>
+                <button class="chip sim-preset" data-preset="f150_3">Preset: 3rd F150 Visit</button>
+                <button class="chip sim-preset" data-preset="gate_open">Preset: Side Gate Forced Open</button>
+                <button class="chip sim-preset" data-preset="low_bat">Preset: Critical Battery 14%</button>
+              </div>
+              <form id="sim-form" class="form-grid">
+                <div class="field">
+                  <label for="sim-time">Timestamp (HH:MM)</label>
+                  <input class="input" id="sim-time" type="text" value="23:18" required />
+                </div>
+                <div class="field">
+                  <label for="sim-zone">Property Zone</label>
+                  <select class="select" id="sim-zone">
+                    <option value="main_gate">main_gate</option>
+                    <option value="garage" selected>garage</option>
+                    <option value="side_gate">side_gate</option>
+                    <option value="north_perimeter">north_perimeter</option>
+                    <option value="dock_pad">dock_pad</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sim-alt">Altitude (m)</label>
+                  <input class="input" id="sim-alt" type="number" step="0.5" value="18" />
+                </div>
+                <div class="field">
+                  <label for="sim-bat">Battery (%)</label>
+                  <input class="input" id="sim-bat" type="number" min="1" max="100" value="76" />
+                </div>
+                <div class="field full">
+                  <label for="sim-desc">Simulated Video Frame Caption</label>
+                  <textarea class="textarea" id="sim-desc" rows="3" required placeholder="Describe objects, colors, actions, and hazards…">Blue Ford F150 entering through garage driveway late at night.</textarea>
+                </div>
+                <div class="field full" style="display:flex;flex-direction:row;justify-content:flex-end;gap:8px;">
+                  <button class="btn btn-primary" type="submit">Ingest &amp; Analyze Frame</button>
+                </div>
+              </form>
+              <div id="sim-result" style="margin-top:12px;"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Automated Verification Suite (14 Tests)</h2>
+              <button class="btn btn-sm btn-primary" id="btn-run-tests">Run Tests Now</button>
+            </div>
+            <div class="panel-body">
+              <p style="margin:0 0 10px;color:var(--text-secondary);font-size:12.8px;">
+                Runs the live Python <code>unittest</code> suite against an isolated temporary SQLite database, verifying entity parsing, FTS5 retrieval, midnight loitering merge, repeat vehicles, emergency injection, and ablation metrics.
+              </p>
+              <div id="test-summary" style="margin-bottom:8px;font-family:var(--font-mono);font-size:12px;">Click “Run Tests Now” to execute verification.</div>
+              <div id="test-cases" style="display:flex;flex-direction:column;gap:5px;max-height:280px;overflow-y:auto;"></div>
+              <pre class="pre-log" id="test-raw" style="display:none;"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

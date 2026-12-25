@@ -1,0 +1,18 @@
+services:
+  drone-agent:
+    build: .
+    container_name: flytbase-drone-security-agent
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      - PORT=8080
+      - DRONE_DB_PATH=/app/data/drone_index.db
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-}
+    volumes:
+      - drone_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  drone_data:
