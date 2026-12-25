@@ -358,14 +358,23 @@ def export_frames_csv() -> StreamingResponse:
 @app.post("/api/tests/run")
 def run_verification_suite() -> dict[str, Any]:
     """Execute the real Python unittest suite against an isolated temp DB and return live results."""
+    import tempfile
+
     t0 = time.perf_counter()
-    proc = subprocess.run(
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
-        cwd=str(BASE_DIR),
-        capture_output=True,
-        text=True,
-        timeout=45,
-    )
+    with tempfile.TemporaryDirectory() as tmpdir:
+        iso_env = dict(os.environ)
+        iso_env["DRONE_DB_PATH"] = str(Path(tmpdir) / "live_test_runner.db")
+        iso_env["PYTHONPATH"] = os.pathsep.join(
+            p for p in [iso_env.get("PYTHONPATH", ""), str(BASE_DIR)] if p
+        )
+        proc = subprocess.run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+            cwd=str(BASE_DIR),
+            env=iso_env,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
     combined = (proc.stdout + "\n" + proc.stderr).strip()
     cases: list[dict[str, str]] = []
