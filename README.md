@@ -1,9 +1,12 @@
 # FlytBase Drone Security Analyst Agent
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Cloud%20Run-4285F4?logo=googlecloud&logoColor=white)](https://flytbase-drone-agent-153565875753.asia-south1.run.app)
 [![CI](https://github.com/SanketNiture1/flytbase-drone-security-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/SanketNiture1/flytbase-drone-security-agent/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-WebSocket%20%2B%20SSE-009688.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+
+> **Live Hosted App:** https://flytbase-drone-agent-153565875753.asia-south1.run.app
 
 A **real-time, Python-first** autonomous docked-drone security analyst agent that ingests synchronized drone **telemetry** and **video frame streams**, performs **hybrid entity extraction**, annotates aerial frames on the fly with **Pillow HUD overlays**, indexes every frame in **SQLite FTS5** with semantic synonym expansion, maintains a **Stateful Temporal Scene Graph (TSG)** across the full timeline, raises **explainable real-time alerts** over **WebSockets & Server-Sent Events (SSE)**, and serves an interactive **Operations Console**, **CLI terminal stream**, and **citation-grounded Q&A agent**.
 
