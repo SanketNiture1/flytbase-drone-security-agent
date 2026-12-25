@@ -115,9 +115,9 @@ def main() -> None:
 
   /* Headings */
   h2 {{
-    font-size: 11.6pt;
-    margin: 10px 0 5px;
-    padding-bottom: 3px;
+    font-size: 11.4pt;
+    margin: 8px 0 4px;
+    padding-bottom: 2.5px;
     border-bottom: 2px solid #e1e8f0;
     color: #0f1924;
     page-break-after: avoid;
@@ -218,7 +218,7 @@ def main() -> None:
   }}
   th, td {{
     border: 1px solid #d9e2ec;
-    padding: 4.5px 7px;
+    padding: 3.3px 6.5px;
     text-align: left;
   }}
   th {{
