@@ -451,32 +451,39 @@ def main() -> None:
   <h2>Tools I Picked (And Why)</h2>
   <table>
     <thead>
-      <tr><th style="width:24%;">Part</th><th style="width:28%;">Tool Chosen</th><th>Simple Reason</th></tr>
+      <tr><th style="width:22%;">Part</th><th style="width:26%;">Tool Chosen</th><th>Simple Reason (vs. Alternative)</th></tr>
     </thead>
     <tbody>
-      <tr><td>Live Backend</td><td><strong>FastAPI + WebSockets</strong></td><td>Fast Python API that pushes telemetry &amp; alerts live to the browser.</td></tr>
-      <tr><td>Frame Search Index</td><td><strong>SQLite + FTS5</strong></td><td>No extra database server needed; ~1 ms search with synonym matching.</td></tr>
-      <tr><td>Image Overlays</td><td><strong>Pillow (pure Python)</strong></td><td>Draws boxes &amp; telemetry HUD directly on frames without heavy C++ installs.</td></tr>
-      <tr><td>Day-Long Memory</td><td><strong>Custom Python Tracker</strong></td><td>Simple, predictable rules for repeat visits &amp; wait time &mdash; easy to test.</td></tr>
-      <tr><td>Live Hosting</td><td><strong>Google Cloud Run</strong></td><td>Public HTTPS link with WebSocket support; sleeps when idle to stay free.</td></tr>
-      <tr><td>Auto Testing</td><td><strong>GitHub Actions + Pytest</strong></td><td>Runs linter and all 21 tests automatically on every single push.</td></tr>
+      <tr><td>Live Backend</td><td><strong>FastAPI + WebSockets</strong></td><td>Fast Python API pushing live telemetry &amp; alerts (simpler async than Flask).</td></tr>
+      <tr><td>Frame Search</td><td><strong>SQLite + FTS5</strong></td><td>Zero extra DB server; ~1 ms search with synonyms (over heavy vector DB for MVP).</td></tr>
+      <tr><td>Image HUD</td><td><strong>Pillow (pure Python)</strong></td><td>Draws boxes &amp; telemetry right on frames without bulky C++ OpenCV installs.</td></tr>
+      <tr><td>Memory</td><td><strong>Custom Python Tracker</strong></td><td>Deterministic repeat-visit &amp; dwell rules (more testable than LangChain chat memory).</td></tr>
+      <tr><td>Live Hosting</td><td><strong>Google Cloud Run</strong></td><td>Free HTTPS link with WebSocket support; sleeps when idle.</td></tr>
+      <tr><td>Auto Testing</td><td><strong>GitHub Actions + Pytest</strong></td><td>Runs linter &amp; all 21 tests automatically on every push.</td></tr>
     </tbody>
   </table>
-  <p style="font-size:8.6pt;color:#445668;"><strong>With real GPUs in production:</strong> Replace the caption reader with <strong>YOLOv9 + ByteTrack</strong> on the drone/dock, <strong>CLIP</strong> to recognize returning cars, and <strong>Gemini / Qwen-VL</strong> only when a high-risk frame needs a deeper explanation.</p>
+  <p style="font-size:8.2pt;color:#445668;"><strong>In production with GPUs:</strong> On-dock <strong>YOLOv9 + ByteTrack</strong> + <strong>CLIP</strong> for repeat-car matching (chosen over BLIP because CLIP matches similar vehicles much faster), calling <strong>Gemini / Qwen-VL</strong> only on high-risk frames.</p>
 
-  <h2>What Broke &amp; How I Fixed It</h2>
-  <p>All <strong>21 automated tests pass</strong> (14 core logic + 7 real-time/vision/CLI) locally, in GitHub CI, and via the live <strong>Run Tests Now</strong> button. Here are the 4 real bugs caught along the way:</p>
+  <h2>Assumptions</h2>
+  <div class="callout" style="margin:4px 0 6px;">
+    <strong>Dataset:</strong> Simulated 24-frame day + 10 AI-generated aerial photos (no live drone hardware needed). &nbsp;&bull;&nbsp;
+    <strong>Rules:</strong> Quiet hours = <code>22:00&ndash;05:00</code>; repeat visit = <code>&gt;20 min gap</code> or <code>exit&rarr;enter</code>. &nbsp;&bull;&nbsp;
+    <strong>AI Model Mode:</strong> Runs locally with zero API keys so the live link never crashes (optional <code>GEMINI_API_KEY</code> / <code>OPENAI_API_KEY</code> upgrades text phrasing).
+  </div>
+
+  <h2>Testing (Dynamic Inputs &amp; Emergency Scenarios) + Bugs Fixed</h2>
+  <p style="font-size:8.2pt;"><strong>21/21 automated tests pass</strong> (CI + live <em>Run Tests Now</em>) covering <em>dynamic inputs</em> (3rd F150 visit, toggling rule <code>R03</code> live, ack persistence) and <em>emergencies</em> (garage smoke/fire, midnight gate loitering, side-gate breach, low battery 14% RTH, high wind 14.8 m/s, WebSocket live inject).</p>
   <ul class="fix-list">
-    <li><strong>1. Search missed the pickup truck:</strong> Searching <em>&ldquo;show all truck events&rdquo;</em> returned only 1 frame because captions said <em>&ldquo;Blue Ford F150.&rdquo;</em> I added synonym matching (<code>truck &rarr; f150, ford, pickup</code>) so all truck frames show up.</li>
-    <li><strong>2. Cloud Run crashed on launch:</strong> Google&rsquo;s slim Python 3.13 image didn&rsquo;t have <code>libsqlite3.so.0</code>. I added a clean 3-line fallback to bundled <code>pysqlite3-binary</code> so full SQLite FTS5 works smoothly in the cloud.</li>
-    <li><strong>3. GitHub CI import error:</strong> The first automated CI run couldn&rsquo;t find the <code>app</code> package. Adding <code>pythonpath = ["."]</code> fixed it and turned CI green.</li>
-    <li><strong>4. Live browser QA fixes:</strong> Clicking through the hosted app caught a faded <code>LIVE FEED</code> badge over bright trees, a stuck <code>DOCK-01 READY</code> pill, overlapping radar text, and a live test button that needed its own temp database. All four are fixed and live.</li>
+    <li><strong>1. Search missed the truck:</strong> <em>&ldquo;show all truck events&rdquo;</em> returned 1 frame (caption said <em>Ford F150</em>). Added synonym matching (<code>truck &rarr; f150, ford, pickup</code>) &rarr; 100% recall.</li>
+    <li><strong>2. Cloud Run startup crash:</strong> Slim Python 3.13 lacked <code>libsqlite3.so.0</code>. Added a 3-line fallback to bundled <code>pysqlite3-binary</code>.</li>
+    <li><strong>3. CI import error:</strong> GitHub Actions couldn&rsquo;t import <code>app</code>. Added <code>pythonpath = ["."]</code> and turned CI green.</li>
+    <li><strong>4. Live browser QA fixes:</strong> Fixed faded <code>LIVE FEED</code> badge, stuck <code>DOCK-01 READY</code> pill, overlapping radar text, and isolated live tests on a temp DB.</li>
   </ul>
 
   <h2>Scaling From 1 Drone to 1,000+ Drones</h2>
   <table>
     <thead>
-      <tr><th style="width:24%;">Area</th><th style="width:30%;">Today (1 Dock)</th><th>At Scale (1,000+ Docks)</th></tr>
+      <tr><th style="width:22%;">Area</th><th style="width:28%;">Today (1 Dock)</th><th>At Scale (1,000+ Docks)</th></tr>
     </thead>
     <tbody>
       <tr><td>Video &amp; Sensors</td><td>WebSocket + REST</td><td>RTSP live video + <strong>Kafka</strong> queues split by dock ID</td></tr>
@@ -487,18 +494,18 @@ def main() -> None:
     </tbody>
   </table>
 
-  <div class="summary-grid" style="margin-top:10px;">
+  <div class="summary-grid" style="margin-top:6px;">
     <div class="card">
-      <h3>How I Used AI Tools</h3>
-      <p>Before prompting, I planned the <strong>Baseline vs. Smart Agent</strong> test around the FlytBase rubric. AI helped build the FastAPI/WebSocket code, HUD styling, and 10 aerial photos. I made the design calls, fixed the 4 bugs above, hosted it live on Cloud Run, and checked the numbers honestly.</p>
+      <h3>How I Used AI Tools (Specifics)</h3>
+      <p>Before prompting, I designed the <strong>Baseline vs. Smart Agent</strong> test from the rubric. AI wrote the first FastAPI/WebSocket routes, CSS layout, and 10 aerial photos. I rewrote the FTS5 query to add synonyms, raised the VLM cutoff to <code>risk &ge; 70</code> for honest savings, fixed Cloud Run&rsquo;s SQLite crash, and ran live browser QA.</p>
     </div>
     <div class="card">
-      <h3>What I Learned &amp; What&rsquo;s Next</h3>
-      <p><strong>Learned:</strong> SQLite FTS5 search, WebSocket streaming, Pillow HUD drawing, and Cloud Run deploys.<br/><strong>Next:</strong> Real <code>.mp4</code> video upload with YOLOv9, map no-go zone drawing, true/false alarm feedback buttons, and simulated FlytBase dock actions.</p>
+      <h3>New Tools Learned &amp; Next Steps</h3>
+      <p><strong>New to me:</strong> SQLite FTS5 (BM25 + stemming), FastAPI WebSockets, Pillow HUD overlays, midnight wrap-around math, and Cloud Run deploys.<br/><strong>Next:</strong> Real <code>.mp4</code> upload + YOLOv9, map no-go zones, true/false alarm feedback, and FlytBase dock commands.</p>
     </div>
   </div>
 
-  <div class="callout" style="margin-top:12px;text-align:center;">
+  <div class="callout" style="margin-top:8px;text-align:center;">
     <strong>Try everything live:</strong> <a href="{LIVE_URL}">{LIVE_URL}</a> &nbsp;&bull;&nbsp;
     <strong>Source &amp; CI:</strong> <a href="{GITHUB_URL}">{GITHUB_URL}</a>
   </div>
