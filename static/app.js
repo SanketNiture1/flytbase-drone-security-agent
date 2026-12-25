@@ -164,10 +164,11 @@ function renderPropertyMap(activeZone) {
     .map(([key, p]) => {
       const isActive = key === activeZone;
       const fill = isActive ? "#4d9df6" : "#3a4a5e";
+      const dy = isActive ? (p.y < 50 ? -17 : 26) : (p.y < 50 ? -9 : 16);
       return `
         <g>
           <circle cx="${p.x}" cy="${p.y}" r="${isActive ? 7 : 4.5}" fill="${fill}" opacity="${isActive ? 0.95 : 0.8}" />
-          <text x="${p.x}" y="${p.y + (p.y < 50 ? -9 : 16)}" text-anchor="middle" fill="${isActive ? "#eef3f8" : "#8091a5"}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="${isActive ? "600" : "400"}">${p.label}</text>
+          <text x="${p.x}" y="${p.y + dy}" text-anchor="middle" fill="${isActive ? "#eef3f8" : "#8091a5"}" stroke="#101720" stroke-width="3" style="paint-order:stroke;" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="${isActive ? "600" : "400"}">${p.label}</text>
         </g>`;
     })
     .join("");
@@ -235,6 +236,12 @@ function renderCurrentFrame() {
   // Telemetry grid
   const t = f.telemetry;
   $("#tel-dock").textContent = t.dock_status.toUpperCase();
+  const sysEl = $("#system-status");
+  if (sysEl) {
+    const label = t.dock_status ? `DOCK-01 ${t.dock_status.toUpperCase()}` : "DOCK-01 READY";
+    const dotColor = t.dock_status === "returning" ? "var(--accent-amber)" : t.dock_status === "airborne" ? "var(--accent-blue)" : "var(--accent-emerald)";
+    sysEl.innerHTML = `<span class="status-dot" style="background:${dotColor};"></span><span>${esc(label)}</span>`;
+  }
   $("#tel-alt").textContent = `${t.altitude_m.toFixed(1)} m`;
   $("#tel-bat").textContent = `${t.battery_pct.toFixed(0)}%`;
   $("#tel-bat").style.color = t.battery_pct <= 25 ? "var(--accent-red)" : t.battery_pct <= 45 ? "var(--accent-amber)" : "var(--accent-emerald)";

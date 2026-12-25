@@ -1059,9 +1059,9 @@ tbody tr:hover {
 }
 
 .live-pill {
-  background: rgba(229, 83, 75, 0.22) !important;
-  border: 1px solid rgba(229, 83, 75, 0.6) !important;
-  color: #ffb4b0 !important;
+  background: rgba(127, 29, 29, 0.92) !important;
+  border: 1px solid rgba(255, 107, 99, 0.85) !important;
+  color: #ffffff !important;
   font-weight: 600;
   letter-spacing: 0.06em;
 }

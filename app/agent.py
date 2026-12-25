@@ -228,7 +228,8 @@ class DroneSecurityAgent:
         hazards = [a for a in alerts if a.rule_id == "R04_HAZARD_UNSECURED"]
         if hazards:
             h_word = "hazard" if len(hazards) == 1 else "hazards"
-            parts.append(f"noted {len(hazards)} {h_word} ({', '.join(h.title.lower() for h in hazards[:2])})")
+            prefix = "including " if len(hazards) > 2 else ""
+            parts.append(f"noted {len(hazards)} {h_word} ({prefix}{', '.join(h.title.lower() for h in hazards[:2])})")
         if low_bat:
             parts.append("executed a safe low-battery return-to-dock")
 

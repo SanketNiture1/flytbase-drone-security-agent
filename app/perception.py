@@ -320,6 +320,12 @@ def estimate_bboxes(detections: list[Detection], image_url: str) -> list[Boundin
             boxes.append(BoundingBox(label=det.label, x=63, y=27, w=14, h=19, confidence=det.confidence, kind="vehicle"))
         elif "side_breach" in image_url and det.category == "person":
             boxes.append(BoundingBox(label=det.label, x=43, y=48, w=13, h=24, confidence=det.confidence, kind="person"))
+        elif "garage_fire" in image_url and det.category == "hazard":
+            boxes.append(BoundingBox(label=det.label, x=56, y=32, w=13, h=35, confidence=det.confidence, kind="hazard"))
+        elif "deer_perimeter" in image_url and det.category == "animal":
+            boxes.append(BoundingBox(label=det.label, x=51, y=48, w=11.5, h=13, confidence=det.confidence, kind="animal"))
+        elif "package_garage" in image_url and det.category == "hazard":
+            boxes.append(BoundingBox(label=det.label, x=41, y=43, w=9, h=12, confidence=det.confidence, kind="hazard"))
         else:
             offset = (i % 3) * 18
             kind_map = {"vehicle": "vehicle", "person": "person", "animal": "animal", "hazard": "hazard"}
@@ -371,7 +377,15 @@ def choose_image_url(zone: str, description: str, timestamp: str, provided: Opti
     d = description.lower()
     hour = parse_hour(timestamp)
     is_night = hour >= 20 or hour < 6
-    if "f150" in d or "blue" in d and "truck" in d:
+    if "smoke" in d or "fire" in d or "flame" in d:
+        return "/static/frames/garage_fire.jpg"
+    if "package" in d or "box" in d or "unattended bag" in d:
+        return "/static/frames/package_garage.jpg"
+    if "deer" in d or "wildlife" in d:
+        return "/static/frames/deer_perimeter.jpg"
+    if "wind" in d or "gust" in d or "storm" in d:
+        return "/static/frames/storm_perimeter.jpg"
+    if "f150" in d or ("blue" in d and "truck" in d):
         if "gate" in zone and not is_night:
             return "/static/frames/gate_f150.jpg"
         return "/static/frames/garage_f150.jpg"
