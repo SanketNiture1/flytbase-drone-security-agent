@@ -290,6 +290,10 @@ class RealtimeStreamManager:
             "dock_status": t.dock_status,
             "thermal_mode": t.thermal_mode,
             "risk_score": frame.risk_score,
+            "satellites": self._rng.randint(14, 18),
+            "uplink_kbps": int(4200 + self._rng.randint(-420, 480)),
+            "fps": round(29.4 + self._rng.uniform(-0.8, 0.7), 1),
+            "latency_ms": int(34 + self._rng.randint(-6, 14)),
         }
         self._ticks_emitted += 1
         await self.broadcast("telemetry_tick", tick)
@@ -338,11 +342,28 @@ class RealtimeStreamManager:
 
     async def _run_loop(self) -> None:
         logger.info("Real-time patrol stream started at %.2fx speed", self._speed)
+        idle_cycles = 0
         try:
             while self._running:
                 await self.step_once()
-                delay = max(0.25, 1.8 / max(self._speed, 0.25))
-                await asyncio.sleep(delay)
+                if not self._ws_clients and not self._sse_queues:
+                    idle_cycles += 1
+                    if idle_cycles >= 6:
+                        logger.info("No active live clients — pausing patrol stream to save resources")
+                        break
+                else:
+                    idle_cycles = 0
+
+                frame_delay = max(0.35, 2.2 / max(self._speed, 0.25))
+                sub_ticks = max(1, int(round(frame_delay / 0.9)))
+                all_frames = self.agent.db.get_all_frames()
+                current_frame = all_frames[(self._cursor - 1) % len(all_frames)] if all_frames else None
+                for step_i in range(sub_ticks):
+                    await asyncio.sleep(frame_delay / sub_ticks)
+                    if not self._running:
+                        break
+                    if current_frame is not None and step_i < sub_ticks - 1 and (self._ws_clients or self._sse_queues):
+                        await self.emit_telemetry_tick(current_frame)
         except asyncio.CancelledError:
             logger.info("Real-time patrol stream task cancelled")
         finally:

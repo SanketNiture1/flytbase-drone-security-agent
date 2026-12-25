@@ -173,9 +173,20 @@ function renderPropertyMap(activeZone) {
     .join("");
 
   const pos = ZONE_MAP_POS[activeZone] || ZONE_MAP_POS.dock_pad;
+  if (!state.flightTrail) state.flightTrail = [];
+  const lastPt = state.flightTrail[state.flightTrail.length - 1];
+  if (!lastPt || lastPt.x !== pos.x || lastPt.y !== pos.y) {
+    state.flightTrail.push({ x: pos.x, y: pos.y });
+    if (state.flightTrail.length > 8) state.flightTrail.shift();
+  }
+  const trailEl = $("#map-flight-trail");
+  if (trailEl) {
+    trailEl.setAttribute("points", state.flightTrail.map((p) => `${p.x},${p.y}`).join(" "));
+  }
   markerG.innerHTML = `
+    <circle cx="${pos.x}" cy="${pos.y}" r="8" class="radar-ping" />
     <circle cx="${pos.x}" cy="${pos.y}" r="14" fill="rgba(77,157,246,0.16)" stroke="#4d9df6" stroke-width="1.2" />
-    <circle cx="${pos.x}" cy="${pos.y}" r="3" fill="#ffffff" />
+    <circle cx="${pos.x}" cy="${pos.y}" r="3.5" fill="#ffffff" />
   `;
 }
 
@@ -709,7 +720,86 @@ function init() {
     });
 }
 
-/* Real-time WebSocket client & live telemetry updates */
+/* Real-time Mission Control: Clock, Sparklines, Live Console & WebSocket */
+const sparkData = { alt: [], bat: [], wind: [], sig: [] };
+let liveEventCount = 0;
+let liveTickCount = 0;
+let autoStartedLive = false;
+
+function startLiveClock() {
+  const el = $("#live-clock");
+  if (!el) return;
+  const update = () => {
+    try {
+      const now = new Date();
+      const ist = now.toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+      el.textContent = `${ist} IST`;
+    } catch {
+      el.textContent = new Date().toISOString().slice(11, 19) + " UTC";
+    }
+  };
+  update();
+  setInterval(update, 1000);
+}
+
+function appendLiveLog(tag, cls, message) {
+  const box = $("#live-event-log");
+  if (!box) return;
+  liveEventCount += 1;
+  const cnt = $("#live-log-count");
+  if (cnt) cnt.textContent = `${liveEventCount} event${liveEventCount === 1 ? "" : "s"}`;
+
+  const ts = new Date().toLocaleTimeString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour12: false,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const row = document.createElement("div");
+  row.className = "log-row";
+  row.innerHTML = `<span class="log-ts">${esc(ts)}</span><span class="log-tag ${esc(cls)}">${esc(tag)}</span><span class="log-msg">${esc(message)}</span>`;
+  box.prepend(row);
+  while (box.children.length > 40) {
+    box.removeChild(box.lastChild);
+  }
+}
+
+function pushSpark(key, value, elId, valId, fmt, minFloor, maxCeil) {
+  const arr = sparkData[key];
+  arr.push(Number(value));
+  if (arr.length > 24) arr.shift();
+  const valEl = $(valId);
+  if (valEl) valEl.textContent = fmt(value);
+  const poly = $(elId);
+  if (!poly || arr.length < 2) return;
+  const lo = minFloor !== undefined ? Math.min(minFloor, ...arr) : Math.min(...arr);
+  const hi = maxCeil !== undefined ? Math.max(maxCeil, ...arr) : Math.max(...arr);
+  const span = Math.max(0.1, hi - lo);
+  const pts = arr
+    .map((v, i) => {
+      const x = (i / (arr.length - 1)) * 120;
+      const y = 24 - ((v - lo) / span) * 20;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+  poly.setAttribute("points", pts);
+}
+
+function flashAlertViewport() {
+  const vp = $("#viewport-wrap");
+  if (!vp) return;
+  vp.classList.remove("live-alert-flash");
+  void vp.offsetWidth;
+  vp.classList.add("live-alert-flash");
+}
+
 function syncAnnotatedLink() {
   const link = $("#btn-annotated-jpg");
   const f = state.frames[state.currentIndex];
@@ -721,9 +811,16 @@ function syncAnnotatedLink() {
 function updateLiveButton(running) {
   state.liveStreaming = Boolean(running);
   const btn = $("#btn-live-stream");
-  if (!btn) return;
-  btn.textContent = state.liveStreaming ? "Pause Stream" : "Live Stream";
-  btn.classList.toggle("btn-primary", state.liveStreaming);
+  if (btn) {
+    btn.textContent = state.liveStreaming ? "Pause Stream" : "Live Stream";
+    btn.classList.toggle("btn-primary", state.liveStreaming);
+  }
+  const badge = $("#hud-live-badge");
+  if (badge) {
+    badge.innerHTML = state.liveStreaming
+      ? '<span class="live-dot"></span>LIVE FEED'
+      : '<span class="live-dot" style="animation:none;opacity:.5;"></span>PAUSED';
+  }
 }
 
 function setWsStatus(label, color) {
@@ -734,6 +831,7 @@ function setWsStatus(label, color) {
 }
 
 function applyTelemetryTick(tick) {
+  liveTickCount += 1;
   if ($("#tel-alt")) $("#tel-alt").textContent = `${Number(tick.altitude_m).toFixed(1)} m`;
   if ($("#tel-bat")) $("#tel-bat").textContent = `${Number(tick.battery_pct).toFixed(1)}%`;
   if ($("#tel-wind")) $("#tel-wind").textContent = `${Number(tick.wind_mps).toFixed(1)} m/s`;
@@ -743,6 +841,23 @@ function applyTelemetryTick(tick) {
   if ($("#tel-coords")) $("#tel-coords").textContent = `${Number(tick.latitude).toFixed(5)}, ${Number(tick.longitude).toFixed(5)}`;
   if ($("#hud-alt")) $("#hud-alt").textContent = `ALT ${Number(tick.altitude_m).toFixed(1)}m`;
   if ($("#hud-bat")) $("#hud-bat").textContent = `BAT ${Number(tick.battery_pct).toFixed(0)}%`;
+
+  if ($("#link-fps") && tick.fps !== undefined) $("#link-fps").textContent = `${Number(tick.fps).toFixed(1)} fps`;
+  if ($("#link-ping") && tick.latency_ms !== undefined) $("#link-ping").textContent = `${tick.latency_ms} ms`;
+  if ($("#link-sat") && tick.satellites !== undefined) $("#link-sat").textContent = `${tick.satellites} locked`;
+  if ($("#link-kbps") && tick.uplink_kbps !== undefined) $("#link-kbps").textContent = `${Number(tick.uplink_kbps).toLocaleString()} kbps`;
+  if ($("#link-ticks")) $("#link-ticks").textContent = String(liveTickCount);
+
+  pushSpark("alt", tick.altitude_m, "#spark-alt", "#spark-alt-val", (v) => `${Number(v).toFixed(1)}`, 0, 26);
+  pushSpark("bat", tick.battery_pct, "#spark-bat", "#spark-bat-val", (v) => `${Number(v).toFixed(0)}%`, 0, 100);
+  pushSpark("wind", tick.wind_mps, "#spark-wind", "#spark-wind-val", (v) => `${Number(v).toFixed(1)}`, 0, 15);
+  pushSpark("sig", tick.signal_dbm, "#spark-sig", "#spark-sig-val", (v) => `${v}`, -80, -40);
+
+  appendLiveLog(
+    "TICK",
+    "tick",
+    `${tick.frame_id} ${tick.zone} | ALT ${Number(tick.altitude_m).toFixed(1)}m • BAT ${Number(tick.battery_pct).toFixed(1)}% • WIND ${Number(tick.wind_mps).toFixed(1)}m/s • ${tick.signal_dbm}dBm`
+  );
 }
 
 let _wsReconnectTimer = null;
@@ -754,6 +869,11 @@ function connectWebSocket() {
 
   ws.onopen = () => {
     setWsStatus("LIVE WS", "var(--accent-emerald)");
+    appendLiveLog("SYS", "sys", "Connected to real-time WebSocket hub (/ws/live)");
+    if (!autoStartedLive) {
+      autoStartedLive = true;
+      ws.send(JSON.stringify({ action: "start", speed: 1 }));
+    }
   };
 
   ws.onmessage = async (evt) => {
@@ -773,23 +893,38 @@ function connectWebSocket() {
         state.currentIndex = data.index;
         renderCurrentFrame();
         syncAnnotatedLink();
+        appendLiveLog("FRAME", "frame", `Tracking ${data.frame_id} at ${String(data.zone || "").replaceAll("_", " ")} (risk ${data.risk_score})`);
       }
     } else if (type === "frame_ingested") {
       await loadAll();
+      if (data.frame?.frame_id) {
+        const idx = state.frames.findIndex((f) => f.frame_id === data.frame.frame_id);
+        if (idx >= 0) {
+          state.currentIndex = idx;
+          renderCurrentFrame();
+        }
+      }
       syncAnnotatedLink();
+      appendLiveLog("FRAME", "frame", `Ingested ${data.frame?.frame_id}: ${data.frame?.summary_log || ""}`);
       toast(`Live frame ingested: ${data.frame?.frame_id || "new frame"}`);
     } else if (type === "alert_triggered") {
       const a = data.alert;
+      flashAlertViewport();
+      appendLiveLog("ALERT", "alert", `[${String(a?.severity || "").toUpperCase()}] ${a?.title || ""} — ${a?.recommendation || ""}`);
       toast(`LIVE ALERT [${String(a?.severity || "").toUpperCase()}]: ${a?.title || ""}`);
       await loadAll();
+    } else if (type === "scenario_injected") {
+      appendLiveLog("SYS", "sys", `Scenario triggered: ${data.label || data.scenario} (${data.new_alert_count || 0} new alert)`);
     } else if (type === "alert_updated" || type === "rules_updated" || type === "reset") {
       await loadAll();
       syncAnnotatedLink();
+      appendLiveLog("SYS", "sys", `State synchronized (${type})`);
     }
   };
 
   ws.onclose = () => {
     setWsStatus("WS OFFLINE", "var(--accent-amber)");
+    appendLiveLog("SYS", "sys", "WebSocket disconnected — reconnecting in 3s…");
     clearTimeout(_wsReconnectTimer);
     _wsReconnectTimer = setTimeout(connectWebSocket, 3000);
   };
@@ -800,11 +935,33 @@ function connectWebSocket() {
   };
 }
 
-document.addEventListener("click", (e) => {
+document.addEventListener("click", async (e) => {
   if (e.target && (e.target.closest("#btn-prev") || e.target.closest("#btn-next") || e.target.closest("#timeline-track"))) {
     setTimeout(syncAnnotatedLink, 20);
   }
+  const scBtn = e.target && e.target.closest(".live-scenario-btn");
+  if (scBtn) {
+    const scenario = scBtn.dataset.scenario;
+    try {
+      scBtn.disabled = true;
+      await api(`/api/stream/scenario/${encodeURIComponent(scenario)}`, { method: "POST" });
+    } catch (err) {
+      toast(`Scenario error: ${err.message}`);
+    } finally {
+      scBtn.disabled = false;
+    }
+  }
+  if (e.target && e.target.closest("#btn-clear-log")) {
+    const box = $("#live-event-log");
+    if (box) box.innerHTML = "";
+    liveEventCount = 0;
+    if ($("#live-log-count")) $("#live-log-count").textContent = "0 events";
+  }
 });
 
-document.addEventListener("DOMContentLoaded", init);
+document.addEventListener("DOMContentLoaded", () => {
+  startLiveClock();
+  init();
+});
+
 
