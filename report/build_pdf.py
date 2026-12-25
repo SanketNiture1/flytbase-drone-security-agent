@@ -1,4 +1,4 @@
-"""Generate a publication-grade v2.0 PDF submission report via headless Google Chrome."""
+"""Generate a clean, spacious, interviewer-friendly 3-page PDF report via headless Chrome."""
 
 from __future__ import annotations
 
@@ -37,345 +37,471 @@ def main() -> None:
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>FlytBase Drone Security Analyst Agent — Report v2.0</title>
+<title>Drone Security Analyst Agent — FlytBase Report</title>
 <style>
   @page {{
     size: A4;
-    margin: 10mm 12mm 11mm 12mm;
+    margin: 10mm 12mm 10mm 12mm;
   }}
   * {{ box-sizing: border-box; }}
   body {{
     margin: 0;
-    font-family: "Inter", "Segoe UI", Arial, sans-serif;
-    color: #16202a;
-    font-size: 8.6pt;
-    line-height: 1.38;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    color: #18222e;
+    font-size: 9.2pt;
+    line-height: 1.42;
   }}
-  a {{ color: #1d64b8; text-decoration: none; }}
-  .cover {{
-    padding: 15px 19px;
-    border-radius: 9px;
-    background: #0e141c;
-    color: #eef3f8;
-    margin-bottom: 10px;
+  a {{ color: #1a66c2; text-decoration: none; }}
+
+  /* Hero */
+  .hero {{
+    background: #0f1620;
+    color: #f3f7fb;
+    border-radius: 12px;
+    padding: 17px 21px;
+    margin-bottom: 12px;
   }}
-  .cover a {{ color: #7cc0ff; }}
-  .eyebrow {{
-    font-family: "JetBrains Mono", monospace;
-    font-size: 7.2pt;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #5ca7f7;
-    margin-bottom: 4px;
-  }}
-  .cover h1 {{ margin: 0 0 4px; font-size: 17.5pt; letter-spacing: -0.02em; }}
-  .cover p {{ margin: 0; color: #b4c2d1; font-size: 8.8pt; }}
-  .links-bar {{
-    margin-top: 8px;
-    font-family: "JetBrains Mono", monospace;
+  .hero a {{ color: #7cc0ff; font-weight: 600; }}
+  .badge {{
+    display: inline-block;
     font-size: 7.4pt;
-    color: #c5d4e5;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7cc0ff;
+    margin-bottom: 5px;
   }}
-  .meta-row {{
+  .hero h1 {{
+    margin: 0 0 6px;
+    font-size: 20.5pt;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }}
+  .hero p {{
+    margin: 0;
+    font-size: 9.6pt;
+    color: #c2cfdd;
+  }}
+  .link-row {{
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    font-size: 8.4pt;
+    color: #dce7f3;
+  }}
+  .kpi-row {{
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
-    margin-top: 9px;
-    padding-top: 8px;
-    border-top: 1px solid #243040;
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid #263445;
   }}
-  .meta-k {{
-    font-size: 6.8pt;
+  .kpi-label {{
+    font-size: 7pt;
     text-transform: uppercase;
-    color: #8294a8;
     letter-spacing: 0.06em;
+    color: #8ea1b5;
   }}
-  .meta-v {{
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10.6pt;
+  .kpi-val {{
+    font-size: 13.5pt;
     font-weight: 700;
-    color: #ffffff;
     margin-top: 2px;
   }}
-  .meta-v.green {{ color: #43cb91; }}
-  .meta-v.blue {{ color: #67aef8; }}
+  .kpi-val.green {{ color: #48d597; }}
+  .kpi-val.blue {{ color: #6bb2fa; }}
+  .kpi-sub {{ font-size: 7.3pt; color: #9db0c4; }}
 
+  /* Headings */
   h2 {{
-    font-size: 10.8pt;
-    margin: 9px 0 4px;
-    padding-bottom: 2px;
-    border-bottom: 1.5px solid #d5dde7;
-    color: #0e1620;
+    font-size: 11.6pt;
+    margin: 10px 0 5px;
+    padding-bottom: 3px;
+    border-bottom: 2px solid #e1e8f0;
+    color: #0f1924;
     page-break-after: avoid;
   }}
-  p {{ margin: 3px 0 5px; }}
-  ul {{ margin: 3px 0 6px; padding-left: 16px; }}
-  li {{ margin-bottom: 2px; }}
-  code {{
-    font-family: "JetBrains Mono", monospace;
-    font-size: 7.8pt;
-    background: #eef2f6;
-    padding: 0.5px 3px;
-    border-radius: 3px;
+  p {{ margin: 3px 0 6px; }}
+  ul {{ margin: 3px 0 7px; padding-left: 18px; }}
+  li {{ margin-bottom: 3px; }}
+
+  /* Simple cards */
+  .summary-grid {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin: 6px 0 9px;
+    break-inside: avoid;
   }}
+  .card {{
+    background: #f6f8fb;
+    border: 1px solid #dde5ee;
+    border-radius: 9px;
+    padding: 9px 11px;
+    break-inside: avoid;
+  }}
+  .card h3 {{
+    margin: 0 0 3px;
+    font-size: 9.3pt;
+    color: #0f1f30;
+  }}
+  .card p {{
+    margin: 0;
+    font-size: 8.5pt;
+    color: #364759;
+  }}
+
+  /* Clean 6-step flow */
+  .flow {{
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin: 7px 0 9px;
+  }}
+  .step {{
+    border: 1px solid #d5e0ec;
+    border-radius: 8px;
+    padding: 7px 5px;
+    text-align: center;
+    background: #ffffff;
+  }}
+  .step.highlight {{
+    background: #eefaf4;
+    border-color: #6bcba1;
+  }}
+  .step-num {{
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    border-radius: 50%;
+    background: #1b6ac9;
+    color: #fff;
+    font-size: 7.4pt;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }}
+  .step.highlight .step-num {{ background: #1c8c5e; }}
+  .step-title {{ font-size: 7.9pt; font-weight: 700; color: #122130; }}
+  .step-desc {{ font-size: 6.8pt; color: #54687d; margin-top: 2px; line-height: 1.28; }}
+
+  /* Screenshot */
+  .shot {{
+    margin-top: 8px;
+    border: 1px solid #cfd9e4;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #0d1218;
+  }}
+  .shot img {{
+    width: 100%;
+    display: block;
+    max-height: 295px;
+    object-fit: cover;
+    object-position: top;
+  }}
+  .shot-cap {{
+    padding: 6px 10px;
+    font-size: 8pt;
+    color: #425466;
+    background: #f4f7fa;
+    border-top: 1px solid #dae2eb;
+  }}
+
+  /* Tables */
   table {{
     width: 100%;
     border-collapse: collapse;
-    margin: 5px 0 7px;
-    font-size: 8pt;
+    margin: 5px 0 8px;
+    font-size: 8.4pt;
   }}
   th, td {{
-    border: 1px solid #d7dfe8;
-    padding: 4px 6.5px;
+    border: 1px solid #d9e2ec;
+    padding: 4.5px 7px;
     text-align: left;
-    vertical-align: top;
   }}
-  th {{ background: #f2f5f9; font-weight: 600; color: #203040; }}
-  .num {{ font-family: "JetBrains Mono", monospace; font-weight: 600; }}
-  .gain {{ color: #0f7f52; font-weight: 700; }}
+  th {{
+    background: #f1f5f9;
+    color: #1d2d3d;
+    font-weight: 600;
+  }}
+  .win {{ color: #0f7f52; font-weight: 700; }}
+  .muted {{ color: #5b6d80; }}
+
+  /* Callout */
   .callout {{
-    padding: 7px 10px;
-    border-left: 3px solid #2d7fd6;
-    background: #f3f7fc;
-    border-radius: 0 5px 5px 0;
-    font-size: 8.1pt;
+    background: #f1f6fd;
+    border-left: 4px solid #2b7bd6;
+    border-radius: 0 8px 8px 0;
+    padding: 7px 11px;
+    font-size: 8.5pt;
     margin: 6px 0 8px;
+    break-inside: avoid;
   }}
-  .shot-box {{
-    margin: 6px 0 4px;
-    border: 1px solid #cfd8e3;
-    border-radius: 7px;
+  .callout.green {{
+    background: #eefaf4;
+    border-left-color: #219664;
+  }}
+
+  /* Visual gallery */
+  .gal-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }}
+  .gal-3 {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }}
+  .pic {{
+    border: 1px solid #d5dee8;
+    border-radius: 8px;
     overflow: hidden;
-    background: #0d1117;
+    background: #fff;
   }}
-  .shot-box img {{ width: 100%; display: block; max-height: 300px; object-fit: cover; object-position: top; }}
-  .shot-cap {{
-    padding: 4px 9px;
-    background: #f4f6f9;
-    color: #465768;
-    font-size: 7.5pt;
-    border-top: 1px solid #d8e0e8;
+  .pic img {{ width: 100%; height: 132px; object-fit: cover; display: block; }}
+  .pic .cap {{ padding: 5px 8px; font-size: 7.9pt; color: #2b3c4e; background: #f8fafc; }}
+  .pic .cap strong {{ color: #0e1924; }}
+
+  /* Example outputs */
+  .ex-box {{
+    background: #0f1620;
+    color: #e6eef7;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 8.5pt;
+    line-height: 1.55;
+    margin: 7px 0;
   }}
-  .two-col {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }}
-  .three-col {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }}
-  .thumb-card {{ border: 1px solid #d5dde7; border-radius: 6px; overflow: hidden; }}
-  .thumb-card img {{ width: 100%; display: block; max-height: 122px; object-fit: cover; }}
-  .thumb-card div {{ padding: 3.5px 6.5px; font-size: 7.4pt; background: #f7f9fb; }}
-  .page-break {{ page-break-before: always; }}
-  .diagram {{
-    width: 100%;
-    height: auto;
-    border: 1px solid #d8e0e8;
+  .tag {{
+    display: inline-block;
+    font-size: 7pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 6px;
+    text-transform: uppercase;
+  }}
+  .tag.log {{ background: #26486d; color: #9ad0ff; }}
+  .tag.alert {{ background: #6b2421; color: #ffb3ae; }}
+  .tag.find {{ background: #1e5740; color: #8af0c2; }}
+
+  .fix-list {{ margin: 4px 0 6px; padding: 0; list-style: none; }}
+  .fix-list li {{
+    background: #f8fafc;
+    border: 1px solid #e1e8f0;
     border-radius: 7px;
-    background: #fafcfe;
-    padding: 4px;
-    margin: 4px 0 5px;
+    padding: 5.5px 9px;
+    margin-bottom: 4.5px;
+    font-size: 8.4pt;
+    break-inside: avoid;
   }}
+
+  .page-break {{ page-break-before: always; }}
 </style>
 </head>
 <body>
 
-  <div class="cover">
-    <div class="eyebrow">FlytBase Hiring Assignment &bull; Agentic AI Engineer &bull; v2.0</div>
+  <!-- ================= PAGE 1 ================= -->
+  <div class="hero">
+    <div class="badge">FlytBase Hiring Assignment &bull; Agentic AI Engineer</div>
     <h1>Drone Security Analyst Agent</h1>
-    <p>Real-Time WebSocket/SSE Telemetry Stream, Pillow Vision HUD Annotation, Stateful Temporal Scene Graph (TSG), and SQLite FTS5 Frame-by-Frame Indexing for Autonomous Docked Security Drones.</p>
-    <div class="links-bar">
-      <strong>Live App:</strong> <a href="{LIVE_URL}">{LIVE_URL}</a><br/>
-      <strong>GitHub Repo:</strong> <a href="{GITHUB_URL}">{GITHUB_URL}</a>
+    <p>A live, real-time AI assistant that watches a docked drone&rsquo;s video and sensors, remembers the whole day, cuts alarm spam in half, and explains every alert clearly.</p>
+    <div class="link-row">
+      <div><strong>Live App:</strong> <a href="{LIVE_URL}">{LIVE_URL}</a></div>
+      <div><strong>GitHub:</strong> <a href="{GITHUB_URL}">{GITHUB_URL}</a></div>
     </div>
-    <div class="meta-row">
-      <div><div class="meta-k">Alert Noise Reduction</div><div class="meta-v green">&minus;50.0%</div></div>
-      <div><div class="meta-k">VLM Token Savings</div><div class="meta-v green">&minus;66.8%</div></div>
-      <div><div class="meta-k">FTS5 Query Latency</div><div class="meta-v blue">~1.0 ms</div></div>
-      <div><div class="meta-k">Automated Tests (CI)</div><div class="meta-v green">21 / 21 PASS</div></div>
+    <div class="kpi-row">
+      <div>
+        <div class="kpi-label">Alarm Spam Cut</div>
+        <div class="kpi-val green">&minus;50%</div>
+        <div class="kpi-sub">16 alerts &rarr; 8 clean ones</div>
+      </div>
+      <div>
+        <div class="kpi-label">AI Cost Saved</div>
+        <div class="kpi-val green">&minus;66.8%</div>
+        <div class="kpi-sub">Smart two-step checking</div>
+      </div>
+      <div>
+        <div class="kpi-label">Search Speed</div>
+        <div class="kpi-val blue">~1 ms</div>
+        <div class="kpi-sub">Find any frame instantly</div>
+      </div>
+      <div>
+        <div class="kpi-label">Tests Passing</div>
+        <div class="kpi-val green">21 / 21</div>
+        <div class="kpi-sub">CI + inside the live app</div>
+      </div>
     </div>
   </div>
 
-  <h2>1. Feature Spec</h2>
-  <p><strong>Value to a Property Owner:</strong> Docked security drones produce far more video and telemetry than any human can monitor continuously. Naive per-frame alarms cause <em>alert fatigue</em> on routine activity while missing <em>cross-frame patterns</em> like repeat vehicle visits or multi-minute loitering. This agent acts as an always-on analyst that remembers the full day, streams live telemetry, deduplicates noise, annotates frames with Python/Pillow HUD overlays, cites exact evidence frames, and answers follow-up questions in ~1 ms.</p>
-  <ul>
-    <li><strong>Requirement 1 &mdash; Real-Time Multimodal Ingestion &amp; Indexing:</strong> Stream synchronized drone telemetry (<code>timestamp</code>, <code>zone</code>, <code>GPS</code>, <code>altitude</code>, <code>battery</code>, <code>wind</code>, <code>signal_dbm</code>, <code>dock_status</code>) and frame descriptions over WebSockets/SSE into SQLite FTS5 with semantic synonym expansion.</li>
-    <li><strong>Requirement 2 &mdash; Stateful Cross-Frame Reasoning &amp; Alerting:</strong> Track canonical entities across the full timeline, separate continuous presence from distinct return visits (e.g., <em>blue Ford F150 entered twice today</em>), compute loitering dwell duration, and raise immediate security + drone-safety alerts with actionable recommendations.</li>
-    <li><strong>Requirement 3 &mdash; Live Mission-Control Console, Summary &amp; Q&amp;A:</strong> Deliver a hosted Operations Console with a live IST clock, pulsing <code>LIVE FEED</code>, SVG sparklines, radar map with flight trail, scrolling event log, 6 one-click emergency triggers, one-sentence AI summary, cited Q&amp;A, and an in-app 21-test runner.</li>
-  </ul>
+  <div class="summary-grid">
+    <div class="card">
+      <h3>The Problem</h3>
+      <p>A security drone records far more footage than a person can watch. Simple motion alarms buzz for every passing van, yet still miss big patterns like the <strong>same truck returning twice</strong> or someone <strong>waiting at your gate at midnight</strong>.</p>
+    </div>
+    <div class="card">
+      <h3>What This Agent Does</h3>
+      <p>It streams live video + sensors, remembers every object across the day, merges repeat alerts into one clear warning with <strong>next-step advice</strong>, lets you search in plain English, and answers follow-up questions with frame proof.</p>
+    </div>
+  </div>
 
-  <h2>2. System Architecture (v2.0 Real-Time Hybrid Pipeline)</h2>
-  <svg class="diagram" viewBox="0 0 820 158" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f647a" />
-      </marker>
-    </defs>
-    <g font-family="Inter, Arial, sans-serif">
-      <rect x="8" y="28" width="118" height="72" rx="7" fill="#edf4fc" stroke="#4d9df6" stroke-width="1.4"/>
-      <text x="67" y="51" text-anchor="middle" font-size="9.2" font-weight="700" fill="#10253c">Live Feed &amp;</text>
-      <text x="67" y="63" text-anchor="middle" font-size="9.2" font-weight="700" fill="#10253c">1 Hz Telemetry</text>
-      <text x="67" y="81" text-anchor="middle" font-size="7.3" fill="#40566e">10 aerial scenes + GPS</text>
+  <h2>How It Works (In 6 Simple Steps)</h2>
+  <div class="flow">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-title">Watch Live</div>
+      <div class="step-desc">Video frames + GPS, battery, wind</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-title">Spot Objects</div>
+      <div class="step-desc">People, cars, hazards + boxes</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-title">Save &amp; Index</div>
+      <div class="step-desc">Fast ~1 ms SQLite FTS5 search</div>
+    </div>
+    <div class="step highlight">
+      <div class="step-num">4</div>
+      <div class="step-title">Remember</div>
+      <div class="step-desc">Counts repeat visits &amp; wait time</div>
+    </div>
+    <div class="step highlight">
+      <div class="step-num">5</div>
+      <div class="step-title">Smart Alerts</div>
+      <div class="step-desc">6 rules + zero duplicate spam</div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-title">Show Live</div>
+      <div class="step-desc">WebSockets, summary &amp; Q&amp;A</div>
+    </div>
+  </div>
 
-      <line x1="126" y1="64" x2="146" y2="64" stroke="#4f647a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <p style="font-size:8.6pt;color:#445668;"><strong>Smart cost trick:</strong> Instead of sending every boring frame to an expensive AI model, a fast step checks all frames first and only escalates <strong>high-risk moments</strong> (score &ge; 70) to heavy AI analysis.</p>
 
-      <rect x="148" y="28" width="118" height="72" rx="7" fill="#ffffff" stroke="#8aa0b8" stroke-width="1.3"/>
-      <text x="207" y="50" text-anchor="middle" font-size="9" font-weight="700" fill="#142230">Tier 1 Perception</text>
-      <text x="207" y="64" text-anchor="middle" font-size="7.3" fill="#4c6278">perception + vision.py</text>
-      <text x="207" y="79" text-anchor="middle" font-size="7.2" fill="#5b7085">Entities, bboxes,</text>
-      <text x="207" y="90" text-anchor="middle" font-size="7.2" fill="#5b7085">Pillow HUD JPEGs</text>
-
-      <line x1="266" y1="64" x2="286" y2="64" stroke="#4f647a" stroke-width="1.5" marker-end="url(#arr)"/>
-
-      <rect x="288" y="28" width="118" height="72" rx="7" fill="#ffffff" stroke="#8aa0b8" stroke-width="1.3"/>
-      <text x="347" y="50" text-anchor="middle" font-size="9" font-weight="700" fill="#142230">SQLite + FTS5</text>
-      <text x="347" y="64" text-anchor="middle" font-size="7.3" fill="#4c6278">database.py</text>
-      <text x="347" y="79" text-anchor="middle" font-size="7.2" fill="#5b7085">BM25, synonyms,</text>
-      <text x="347" y="90" text-anchor="middle" font-size="7.2" fill="#5b7085">pysqlite3 fallback</text>
-
-      <line x1="406" y1="64" x2="426" y2="64" stroke="#4f647a" stroke-width="1.5" marker-end="url(#arr)"/>
-
-      <rect x="428" y="28" width="118" height="72" rx="7" fill="#eef9f4" stroke="#34b37e" stroke-width="1.4"/>
-      <text x="487" y="50" text-anchor="middle" font-size="9" font-weight="700" fill="#0d3b29">Temporal Memory</text>
-      <text x="487" y="64" text-anchor="middle" font-size="7.3" fill="#2c6f53">temporal_memory.py</text>
-      <text x="487" y="79" text-anchor="middle" font-size="7.2" fill="#2d634d">Visit episodes,</text>
-      <text x="487" y="90" text-anchor="middle" font-size="7.2" fill="#2d634d">dwell, repeat count</text>
-
-      <line x1="546" y1="64" x2="566" y2="64" stroke="#4f647a" stroke-width="1.5" marker-end="url(#arr)"/>
-
-      <rect x="568" y="28" width="112" height="72" rx="7" fill="#fff7ec" stroke="#e2a03f" stroke-width="1.4"/>
-      <text x="624" y="50" text-anchor="middle" font-size="9" font-weight="700" fill="#5a3808">Rules + Stream</text>
-      <text x="624" y="64" text-anchor="middle" font-size="7.3" fill="#825617">rules + realtime.py</text>
-      <text x="624" y="79" text-anchor="middle" font-size="7.2" fill="#704a16">R01–R06, WS/SSE,</text>
-      <text x="624" y="90" text-anchor="middle" font-size="7.2" fill="#704a16">Alert webhooks</text>
-
-      <line x1="680" y1="64" x2="700" y2="64" stroke="#4f647a" stroke-width="1.5" marker-end="url(#arr)"/>
-
-      <rect x="702" y="28" width="110" height="72" rx="7" fill="#0e141c" stroke="#2f4156" stroke-width="1.4"/>
-      <text x="757" y="49" text-anchor="middle" font-size="8.9" font-weight="700" fill="#ffffff">Cloud Run UI</text>
-      <text x="757" y="63" text-anchor="middle" font-size="7.3" fill="#92a8bf">FastAPI + CLI</text>
-      <text x="757" y="78" text-anchor="middle" font-size="7.1" fill="#6ab0f9">Live HUD, Q&amp;A,</text>
-      <text x="757" y="89" text-anchor="middle" font-size="7.1" fill="#6ab0f9">Ablation, 21 tests</text>
-
-      <path d="M 624 100 L 624 128 L 757 128 L 757 102" fill="none" stroke="#c94b44" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
-      <rect x="440" y="117" width="230" height="22" rx="4" fill="#fdf1f0" stroke="#e5534b" stroke-width="0.9"/>
-      <text x="555" y="131" text-anchor="middle" font-size="7.6" font-weight="600" fill="#992a24">Tier 2 VLM/LLM Escalation (risk &ge; 70 only &rarr; 66.8% saved)</text>
-    </g>
-  </svg>
-
-  <div class="shot-box">
-    <img src="{ops_uri}" alt="Live Cloud Run Operations Console v2.0" />
-    <div class="shot-cap"><strong>Figure 1:</strong> Live Google Cloud Run deployment (<code>asia-south1</code>) displaying the auto-connected <code>LIVE WS</code> indicator, live IST clock, synced <code>DOCK-01 AIRBORNE</code> badge, high-contrast <code>LIVE FEED</code> overlay, uplink telemetry strip, live toast (<code>FRM-025</code>), and prioritized <code>CRITICAL</code> Smoke/Fire alert.</div>
+  <div class="shot">
+    <img src="{ops_uri}" alt="Live Cloud Run Operations Console" />
+    <div class="shot-cap"><strong>Live Operations Console (Google Cloud Run):</strong> Real-time WebSocket stream (<code>LIVE WS</code>), ticking clock, synced <code>DOCK-01 AIRBORNE</code> badge, live bounding boxes, uplink telemetry, and prioritized alerts with clear action steps.</div>
   </div>
 
   <div class="page-break"></div>
 
-  <h2>3. Experimentation &amp; Ablation Study (30% Evaluation Focus)</h2>
-  <p>To go beyond a stateless prompt wrapper, I implemented both a <strong>Stateless Per-Frame Baseline</strong> and the proposed <strong>Stateful Temporal Agent</strong> side-by-side inside the dashboard&rsquo;s <strong>Ablation Lab</strong>:</p>
+  <!-- ================= PAGE 2 ================= -->
+  <h2>Before vs. After: Why Memory Matters</h2>
+  <p>Instead of just saying &ldquo;my agent works,&rdquo; I built <strong>both</strong> a simple frame-by-frame version and my smart agent inside the app&rsquo;s <strong>Ablation Lab</strong> so you can compare them live on the exact same 24-frame day:</p>
+
   <table>
     <thead>
       <tr>
-        <th>Metric (24-Frame Choreographed Patrol)</th>
-        <th>Stateless Per-Frame Baseline</th>
-        <th>Stateful Temporal Agent (Proposed)</th>
-        <th>Measured Gain</th>
+        <th style="width:36%;">What We Measured</th>
+        <th style="width:21%;">Basic (No Memory)</th>
+        <th style="width:21%;">My Agent (With Memory)</th>
+        <th style="width:22%;">Result</th>
       </tr>
     </thead>
     <tbody>
-      <tr><td>Total Alerts Raised</td><td class="num">16</td><td class="num">8</td><td class="gain">&minus;50.0% alert noise</td></tr>
-      <tr><td>Duplicate Alerts (same incident across frames)</td><td class="num">8</td><td class="num">0</td><td class="gain">100% deduplicated</td></tr>
-      <tr><td>Passing Daytime Van False Alarms</td><td class="num">2</td><td class="num">0</td><td class="gain">Eliminated</td></tr>
-      <tr><td>Repeat Vehicle Visits Detected</td><td class="num">0 (missed)</td><td class="num">2 (F150, van)</td><td class="gain">+2 caught</td></tr>
-      <tr><td>Drone Telemetry Safety Alerts (Battery / Wind)</td><td class="num">0 (missed)</td><td class="num">2 (RTH, wind)</td><td class="gain">+2 caught</td></tr>
-      <tr><td>High-Res VLM Frames Escalated</td><td class="num">24 / 24 (100%)</td><td class="num">7 / 24 (29%)</td><td class="gain">&minus;66.8% token spend</td></tr>
-      <tr><td>Estimated VLM Token Cost (1,150/img; 65/text)</td><td class="num">27,600 tokens</td><td class="num">9,155 tokens</td><td class="gain">18,445 tokens saved</td></tr>
-      <tr><td>Mean FTS5 Natural-Language Query Latency</td><td class="num">Linear scan</td><td class="num">~0.98&ndash;1.26 ms</td><td class="gain">Sub-2 ms lookup</td></tr>
+      <tr><td>Total alerts sent</td><td>16 alerts</td><td><strong>8 alerts</strong></td><td class="win">50% less noise</td></tr>
+      <tr><td>Duplicate alerts (same person)</td><td>8 repeats</td><td><strong>0 repeats</strong></td><td class="win">100% removed</td></tr>
+      <tr><td>Routine daytime van false alarms</td><td>2 false alarms</td><td><strong>0 false alarms</strong></td><td class="win">Eliminated</td></tr>
+      <tr><td>Repeat vehicle visits caught</td><td>0 (missed)</td><td><strong>2</strong> (F150 &amp; van)</td><td class="win">+2 caught</td></tr>
+      <tr><td>Drone safety warnings (battery/wind)</td><td>0 (missed)</td><td><strong>2 warnings</strong></td><td class="win">+2 caught</td></tr>
+      <tr><td>Frames needing heavy AI vision</td><td>24 / 24 (100%)</td><td><strong>7 / 24 (29%)</strong></td><td class="win">66.8% cheaper</td></tr>
+      <tr><td>Search time per query</td><td class="muted">Slow full scan</td><td><strong>~1.0 ms</strong></td><td class="win">Instant lookup</td></tr>
     </tbody>
   </table>
 
-  <svg class="diagram" viewBox="0 0 820 128" xmlns="http://www.w3.org/2000/svg">
-    <g font-family="Inter, Arial, sans-serif">
-      <text x="20" y="22" font-size="9.8" font-weight="700" fill="#182736">Alert Volume (lower noise, higher precision)</text>
-      <text x="20" y="44" font-size="8.3" fill="#4b5e73">Stateless Baseline</text>
-      <rect x="145" y="33" width="230" height="14" rx="4" fill="#e2a03f"/>
-      <text x="383" y="44" font-size="8.3" font-weight="700" fill="#5e3d0a">16 (8 dupes)</text>
-      <text x="20" y="66" font-size="8.3" fill="#4b5e73">Stateful TSG Agent</text>
-      <rect x="145" y="55" width="115" height="14" rx="4" fill="#34b37e"/>
-      <text x="268" y="66" font-size="8.3" font-weight="700" fill="#0f7f52">8 (0 dupes, &minus;50%)</text>
+  <div class="callout green">
+    <strong>Honest note on AI savings:</strong> That <strong>66.8%</strong> saving is on a busy demo reel packed with incidents (7 of 24 frames are high-risk). On a normal quiet home day (less than 1% unusual frames), this design saves <strong>over 94%</strong> on vision AI cost.
+  </div>
 
-      <text x="455" y="22" font-size="9.8" font-weight="700" fill="#182736">Estimated VLM Tokens (24-frame reel)</text>
-      <text x="455" y="44" font-size="8.3" fill="#4b5e73">Every-Frame VLM</text>
-      <rect x="570" y="33" width="190" height="14" rx="4" fill="#e2a03f"/>
-      <text x="766" y="44" font-size="8.3" font-weight="700" fill="#5e3d0a">27.6k</text>
-      <text x="455" y="66" font-size="8.3" fill="#4b5e73">Two-Tier Hybrid</text>
-      <rect x="570" y="55" width="63" height="14" rx="4" fill="#34b37e"/>
-      <text x="640" y="66" font-size="8.3" font-weight="700" fill="#0f7f52">9.2k (&minus;66.8%)</text>
+  <h2>Example Outputs You Can Try Live</h2>
+  <div class="ex-box">
+    <div><span class="tag log">Log</span> &ldquo;Blue Ford F150 spotted at garage, 12:00.&rdquo; <em>(Linked as Visit #2 &mdash; first seen at 08:12)</em></div>
+    <div><span class="tag alert">Alert</span> &ldquo;Person in dark hoodie loitering at main gate, 00:01.&rdquo; <em>(4 frames merged into 1 alert &mdash; suggests spotlight deterrence + notify security)</em></div>
+    <div><span class="tag find">Search</span> &ldquo;show all truck events&rdquo; &rarr; Instantly returns all <strong>Ford F150</strong> frames in ~1 ms.</div>
+    <div><span class="tag find">Q&amp;A</span> &ldquo;What objects were in the video?&rdquo; &rarr; Clear answer with clickable proof frame IDs.</div>
+  </div>
 
-      <rect x="20" y="84" width="780" height="32" rx="5" fill="#f1f6fc" stroke="#cfe0f2"/>
-      <text x="34" y="104" font-size="8.2" fill="#23405f"><strong>Honest Scale Note:</strong> 66.8% savings is measured on an incident-packed highlight reel (7/24 frames high-risk). On a real 24h quiet stream (1 fps = 86,400 frames, &lt;1% anomalies), two-tier escalation cuts VLM token cost by <strong>&gt;94%</strong>.</text>
-    </g>
-  </svg>
-
-  <h2>4. Sample Photorealistic Tracked Aerial Scenes (10 Unique Scenes)</h2>
-  <div class="two-col" style="margin-top:4px;">
-    <div class="thumb-card">
+  <h2>Real-Looking Aerial Scenes Tracked by the Agent (10 Total)</h2>
+  <div class="gal-2">
+    <div class="pic">
       <img src="{gate_uri}" alt="Midnight main gate" />
-      <div><strong>FRM-001..004 (00:01&ndash;00:05):</strong> 4 loitering frames merged into <strong>1 Critical Alert</strong> with dwell time &amp; deterrence action.</div>
+      <div class="cap"><strong>Midnight Loitering (FRM-001..004):</strong> 4 frames merged into 1 critical gate alert.</div>
     </div>
-    <div class="thumb-card">
-      <img src="{garage_uri}" alt="Blue Ford F150 garage" />
-      <div><strong>FRM-017 (12:00):</strong> <em>&ldquo;Blue Ford F150 spotted at garage, 12:00.&rdquo;</em> Correlated as <strong>Visit #2</strong> (first seen 08:12).</div>
+    <div class="pic">
+      <img src="{garage_uri}" alt="Blue Ford F150" />
+      <div class="cap"><strong>Repeat Truck Visit (FRM-017):</strong> Blue Ford F150 recognized returning at 12:00.</div>
     </div>
   </div>
-  <div class="three-col" style="margin-top:8px;">
-    <div class="thumb-card">
+  <div class="gal-3">
+    <div class="pic">
       <img src="{fire_uri}" alt="Garage smoke and fire" />
-      <div><strong>Smoke / Fire Trigger:</strong> Night flame &amp; plume (<code>garage_fire.jpg</code>, 93% conf).</div>
+      <div class="cap"><strong>Smoke / Fire Trigger:</strong> Instant critical alert + upwind safety advice.</div>
     </div>
-    <div class="thumb-card">
-      <img src="{deer_uri}" alt="Deer along perimeter" />
-      <div><strong>FRM-009 Wildlife:</strong> Two deer crossing wall (<code>deer_perimeter.jpg</code>, 88% conf).</div>
+    <div class="pic">
+      <img src="{deer_uri}" alt="Deer along wall" />
+      <div class="cap"><strong>Wildlife (FRM-009):</strong> Two deer logged quietly &mdash; zero false alarm spam.</div>
     </div>
-    <div class="thumb-card">
-      <img src="{pkg_uri}" alt="Unattended garage package" />
-      <div><strong>FRM-019 Hazard:</strong> Unattended box (<code>package_garage.jpg</code>, 91% conf).</div>
+    <div class="pic">
+      <img src="{pkg_uri}" alt="Unattended package" />
+      <div class="cap"><strong>Package (FRM-019):</strong> Unattended box spotted near the garage door.</div>
     </div>
   </div>
 
   <div class="page-break"></div>
 
-  <h2>5. Assumptions &amp; Tool Choices</h2>
-  <ul>
-    <li><strong>FastAPI + WebSockets + SSE:</strong> Typed Pydantic v2 contracts with real-time 1 Hz telemetry ticks, bidirectional <code>/ws/live</code> controls, Server-Sent Events (<code>/api/stream/sse</code>), and optional alert webhooks (<code>ALERT_WEBHOOK_URL</code>).</li>
-    <li><strong>SQLite + FTS5 (WAL) + <code>pysqlite3-binary</code>:</strong> Zero-dependency edge index (~1 ms query latency, BM25 + porter stemming + semantic synonym expansion) that runs seamlessly on Cloud Run&rsquo;s slim <code>python313</code> base image.</li>
-    <li><strong>Pure-Python Vision HUD (<code>app/vision.py</code>):</strong> Pillow analyzes real pixel luminance, contrast, RGB, and thermal recommendation, and renders downloadable HUD-annotated JPEGs (<code>/api/frames/{{id}}/annotated.jpg</code>) with zero C++ CV bloat.</li>
-    <li><strong>Explicit Temporal Scene Graph + Optional LLM Hook:</strong> Episode boundaries (20-min gap OR <code>exit&rarr;enter</code>, midnight wrap-around) are deterministic and unit-tested. Optional <code>GEMINI_API_KEY</code> / <code>OPENAI_API_KEY</code> upgrades summary &amp; Q&amp;A phrasing.</li>
-    <li><strong>Production Vision Upgrade Path:</strong> Swap captioner with on-dock <strong>YOLOv9 + ByteTrack</strong> (30 fps) + <strong>CLIP ViT-B/32</strong> embeddings (chosen over BLIP for fast re-ID), escalating only high-risk keyframes to <strong>Qwen2.5-VL / Gemini 2.0 Flash</strong>.</li>
-  </ul>
-
-  <h2>6. Testing, CI &amp; Real Engineering Issues Fixed</h2>
-  <p>An automated <strong>21-case Python test suite</strong> (<code>tests/test_agent.py</code> [14] + <code>tests/test_realtime.py</code> [7]) validates FTS5 search, midnight loitering merge, repeat vehicles, safety alerts, dynamic smoke/fire injection, rule toggling, WebSocket ping/step/inject, Pillow HUD JPEGs, CLI subcommands, and ablation gains. <strong>All 21/21 pass</strong> locally, in <strong>GitHub Actions CI</strong> (<code>ruff</code> + <code>pytest</code>), and live inside the app&rsquo;s <strong>Simulate &amp; Test</strong> tab.</p>
-  <div class="callout">
-    <strong>Key defects caught and solved during iteration:</strong><br/>
-    1. <em>FTS5 Recall Bug:</em> <code>"show all truck events"</code> initially returned 1 frame because captions said <em>&ldquo;Blue Ford F150&rdquo;</em>; semantic synonym expansion raised recall to all F150 frames.<br/>
-    2. <em>Cloud Run <code>libsqlite3</code> / <code>GLIBC_2.38</code> Failure:</em> Cloud Run&rsquo;s slim Python 3.13 base lacked <code>libsqlite3.so.0</code> and ran older glibc. Solved cleanly with statically linked <code>pysqlite3-binary</code> (<code>manylinux2014_x86_64</code>) via a 3-line fallback in <code>app/database.py</code>.<br/>
-    3. <em>GitHub Actions CI <code>PYTHONPATH</code>:</em> Added <code>pythonpath = ["."]</code> in <code>pyproject.toml</code> and switched CI to <code>python -m pytest -v</code> so package imports resolve cleanly.<br/>
-    4. <em>Live Browser Visual QA Fixes:</em> Fixed translucent <code>LIVE FEED</code> badge washout on daylight trees, synced top-bar <code>DOCK-01</code> pill to live flight state, offset radar labels away from the pulsing ring, and isolated <code>/api/tests/run</code> to a temp DB so running live tests never resets active demo data.
-  </div>
-
-  <h2>7. Scaling From 1 Dock to 1,000+ Drones</h2>
+  <!-- ================= PAGE 3 ================= -->
+  <h2>Tools I Picked (And Why)</h2>
   <table>
     <thead>
-      <tr><th>Layer</th><th>Prototype (1 Dock)</th><th>Production Fleet (1,000+ Docks)</th></tr>
+      <tr><th style="width:24%;">Part</th><th style="width:28%;">Tool Chosen</th><th>Simple Reason</th></tr>
     </thead>
     <tbody>
-      <tr><td>Stream Ingestion</td><td>WebSocket <code>/ws/live</code> + REST</td><td>RTSP/WebRTC + MQTT/MAVLink into <strong>Kafka / NATS</strong> partitioned by <code>dock_id</code></td></tr>
-      <tr><td>Perception</td><td>Hybrid parser + Pillow HUD</td><td>Edge <strong>Jetson Orin</strong> (YOLOv9 + ByteTrack + CLIP); transmit metadata + keyframes only</td></tr>
-      <tr><td>Index &amp; Memory</td><td>SQLite + FTS5 (~1.0 ms)</td><td><strong>TimescaleDB</strong> (telemetry) + <strong>pgvector / Qdrant</strong> (CLIP) + <strong>Flink / Bytewax</strong> windows</td></tr>
-      <tr><td>VLM Escalation</td><td>Rule gate (<code>risk &ge; 70</code>)</td><td>Async GPU queue with per-tenant token budgets; anomaly &amp; Q&amp;A queries only</td></tr>
-      <tr><td>Reliability</td><td>Healthcheck + 21 tests + CI</td><td>Shadow-mode rule rollouts, precision/recall dashboards, dock heartbeat watchdog</td></tr>
+      <tr><td>Live Backend</td><td><strong>FastAPI + WebSockets</strong></td><td>Fast Python API that pushes telemetry &amp; alerts live to the browser.</td></tr>
+      <tr><td>Frame Search Index</td><td><strong>SQLite + FTS5</strong></td><td>No extra database server needed; ~1 ms search with synonym matching.</td></tr>
+      <tr><td>Image Overlays</td><td><strong>Pillow (pure Python)</strong></td><td>Draws boxes &amp; telemetry HUD directly on frames without heavy C++ installs.</td></tr>
+      <tr><td>Day-Long Memory</td><td><strong>Custom Python Tracker</strong></td><td>Simple, predictable rules for repeat visits &amp; wait time &mdash; easy to test.</td></tr>
+      <tr><td>Live Hosting</td><td><strong>Google Cloud Run</strong></td><td>Public HTTPS link with WebSocket support; sleeps when idle to stay free.</td></tr>
+      <tr><td>Auto Testing</td><td><strong>GitHub Actions + Pytest</strong></td><td>Runs linter and all 21 tests automatically on every single push.</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8.6pt;color:#445668;"><strong>With real GPUs in production:</strong> Replace the caption reader with <strong>YOLOv9 + ByteTrack</strong> on the drone/dock, <strong>CLIP</strong> to recognize returning cars, and <strong>Gemini / Qwen-VL</strong> only when a high-risk frame needs a deeper explanation.</p>
+
+  <h2>What Broke &amp; How I Fixed It</h2>
+  <p>All <strong>21 automated tests pass</strong> (14 core logic + 7 real-time/vision/CLI) locally, in GitHub CI, and via the live <strong>Run Tests Now</strong> button. Here are the 4 real bugs caught along the way:</p>
+  <ul class="fix-list">
+    <li><strong>1. Search missed the pickup truck:</strong> Searching <em>&ldquo;show all truck events&rdquo;</em> returned only 1 frame because captions said <em>&ldquo;Blue Ford F150.&rdquo;</em> I added synonym matching (<code>truck &rarr; f150, ford, pickup</code>) so all truck frames show up.</li>
+    <li><strong>2. Cloud Run crashed on launch:</strong> Google&rsquo;s slim Python 3.13 image didn&rsquo;t have <code>libsqlite3.so.0</code>. I added a clean 3-line fallback to bundled <code>pysqlite3-binary</code> so full SQLite FTS5 works smoothly in the cloud.</li>
+    <li><strong>3. GitHub CI import error:</strong> The first automated CI run couldn&rsquo;t find the <code>app</code> package. Adding <code>pythonpath = ["."]</code> fixed it and turned CI green.</li>
+    <li><strong>4. Live browser QA fixes:</strong> Clicking through the hosted app caught a faded <code>LIVE FEED</code> badge over bright trees, a stuck <code>DOCK-01 READY</code> pill, overlapping radar text, and a live test button that needed its own temp database. All four are fixed and live.</li>
+  </ul>
+
+  <h2>Scaling From 1 Drone to 1,000+ Drones</h2>
+  <table>
+    <thead>
+      <tr><th style="width:24%;">Area</th><th style="width:30%;">Today (1 Dock)</th><th>At Scale (1,000+ Docks)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Video &amp; Sensors</td><td>WebSocket + REST</td><td>RTSP live video + <strong>Kafka</strong> queues split by dock ID</td></tr>
+      <tr><td>Object Detection</td><td>Simulated + Pillow HUD</td><td>Edge GPU (<strong>Jetson Orin</strong>) running YOLOv9 + ByteTrack</td></tr>
+      <tr><td>Search &amp; Storage</td><td>SQLite FTS5 (~1 ms)</td><td><strong>TimescaleDB</strong> (telemetry) + <strong>pgvector / Qdrant</strong> (images)</td></tr>
+      <tr><td>Memory</td><td>In-process Python</td><td><strong>Flink / Bytewax</strong> sliding time windows per property</td></tr>
+      <tr><td>Reliability</td><td>21 tests + CI healthcheck</td><td>Accuracy dashboards, shadow rule testing, heartbeat alerts</td></tr>
     </tbody>
   </table>
 
-  <h2>8. AI Tool Usage, Learnings &amp; Next Steps</h2>
-  <p><strong>AI Workflow:</strong> Mapped the FlytBase rubric (Experimentation 30%, Correctness 25%, Reasoning/Scalability 25%, Documentation/Process 20%) before prompting. AI tools accelerated FastAPI/WebSocket scaffolding, Pillow HUD rendering, dashboard styling, and 10 photorealistic aerial frames; I directed architecture, debugging, Cloud Run hosting, CI, browser QA, and honest cost/noise benchmarking.</p>
-  <p><strong>New Tools Learned:</strong> SQLite FTS5 with porter stemming + BM25 ranking, FastAPI WebSocket/SSE fan-out, Pillow alpha-composited HUD rendering, Google Cloud Run <code>--no-build</code> Python 3.13 deployment, and midnight-wrapping visit episode detection.</p>
-  <p><strong>Next Steps:</strong> (1) Upload real <code>.mp4</code> drone footage with OpenCV keyframe extraction + YOLOv9/CLIP indexing; (2) interactive polygon geofencing on the aerial map; (3) human-in-the-loop true/false-positive feedback auto-tuning rule thresholds; (4) closed-loop FlytBase dock command simulation (spotlight, plate zoom, standby dock handoff).</p>
+  <div class="summary-grid" style="margin-top:10px;">
+    <div class="card">
+      <h3>How I Used AI Tools</h3>
+      <p>Before prompting, I planned the <strong>Baseline vs. Smart Agent</strong> test around the FlytBase rubric. AI helped build the FastAPI/WebSocket code, HUD styling, and 10 aerial photos. I made the design calls, fixed the 4 bugs above, hosted it live on Cloud Run, and checked the numbers honestly.</p>
+    </div>
+    <div class="card">
+      <h3>What I Learned &amp; What&rsquo;s Next</h3>
+      <p><strong>Learned:</strong> SQLite FTS5 search, WebSocket streaming, Pillow HUD drawing, and Cloud Run deploys.<br/><strong>Next:</strong> Real <code>.mp4</code> video upload with YOLOv9, map no-go zone drawing, true/false alarm feedback buttons, and simulated FlytBase dock actions.</p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:12px;text-align:center;">
+    <strong>Try everything live:</strong> <a href="{LIVE_URL}">{LIVE_URL}</a> &nbsp;&bull;&nbsp;
+    <strong>Source &amp; CI:</strong> <a href="{GITHUB_URL}">{GITHUB_URL}</a>
+  </div>
 
 </body>
 </html>
